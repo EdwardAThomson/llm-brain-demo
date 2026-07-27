@@ -1,0 +1,15 @@
+{
+  "note": "The only place a pinned model ID may appear. Core spec §5: model IDs live in config/models.json, never in code. Use the role names ('router', 'synthesis') everywhere else, including in prose. max_tokens comes from core spec §8, which assigns a cap to each of these same two roles. usd_per_mtok is here for the same reason the ID is: MAX_SESSION_SPEND (§8) is denominated in dollars, so something must convert usage into money, and a rate hardcoded in TypeScript is the same mistake as an ID hardcoded in TypeScript. List prices are used deliberately -- Sonnet's introductory rate is lower, and a courtesy cap that assumed the discount would let a session overrun its stated ceiling once the discount lapses.",
+  "router": {
+    "model": "claude-haiku-4-5",
+    "max_tokens": 512,
+    "usd_per_mtok": { "input": 1.0, "output": 5.0 },
+    "role": "Single tool-use call choosing among query_database / search_documents / answer_directly, and generating the SQL or search query (core spec §5)."
+  },
+  "synthesis": {
+    "model": "claude-sonnet-5",
+    "max_tokens": 1024,
+    "usd_per_mtok": { "input": 3.0, "output": 15.0 },
+    "role": "Writes the final answer with inline attributions over whatever the lanes returned (core spec §5)."
+  }
+}

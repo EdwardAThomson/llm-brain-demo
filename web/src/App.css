@@ -1,0 +1,288 @@
+/* Functional styling only. Core spec §7 asks for no design system, and the
+   demo's argument is carried by the trace panel's content rather than its
+   polish. What styling there is goes to legibility of evidence: SQL, chunk
+   text and per-lane scores have to be readable side by side. */
+
+:root {
+    color-scheme: light dark;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+}
+
+body {
+    margin: 0;
+}
+
+main {
+    margin: 0 auto;
+    max-width: 52rem;
+    padding: 2rem 1.25rem;
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+h2 {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
+}
+
+h4 {
+    font-size: 0.75rem;
+    margin: 0.75rem 0 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+}
+
+code,
+pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85em;
+}
+
+section {
+    border: 1px solid currentColor;
+    border-radius: 0.375rem;
+    margin: 1.25rem 0;
+    padding: 0.75rem 1rem;
+}
+
+.thesis {
+    opacity: 0.85;
+}
+
+.muted {
+    font-size: 0.8rem;
+    opacity: 0.6;
+}
+
+.error,
+.warn {
+    border-left: 3px solid currentColor;
+    padding-left: 0.6rem;
+}
+
+.error {
+    color: #b3261e;
+}
+
+.warn {
+    color: #8a5300;
+}
+
+button {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0.3rem 0.6rem;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.switcher,
+.strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Inverted chip for the active persona, using system colors so it follows the
+   light/dark scheme without introducing a palette. `background: currentColor`
+   would be the obvious spelling and is wrong here: currentColor resolves
+   against this element's own `color`, which the next line sets to canvas, so
+   the chip would paint itself background-on-background and vanish. */
+.switcher button.active {
+    background: canvastext;
+    color: canvas;
+}
+
+.banner {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+    margin-top: 0.75rem;
+    opacity: 0.9;
+}
+
+.note {
+    font-size: 0.8rem;
+    font-style: italic;
+    opacity: 0.7;
+}
+
+/* Chat ---------------------------------------------------------------- */
+
+.transcript {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.transcript > li {
+    border-top: 1px solid currentColor;
+    padding: 0.75rem 0;
+}
+
+.transcript > li:first-child {
+    border-top: none;
+}
+
+.question {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.question::before {
+    content: '› ';
+    opacity: 0.5;
+}
+
+.answer {
+    margin-top: 0;
+    white-space: pre-wrap;
+}
+
+.composer {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.composer input {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    color: inherit;
+    flex: 1;
+    font: inherit;
+    padding: 0.4rem 0.6rem;
+}
+
+/* Trace panel --------------------------------------------------------- */
+
+.trace-toggle {
+    border: none;
+    font-size: 0.8rem;
+    opacity: 0.7;
+    padding-left: 0;
+}
+
+.trace-body {
+    border-left: 2px solid currentColor;
+    margin-top: 0.5rem;
+    padding-left: 0.75rem;
+}
+
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.step {
+    margin-bottom: 1rem;
+}
+
+.step-head {
+    align-items: baseline;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.badge {
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    padding: 0.05rem 0.4rem;
+    text-transform: uppercase;
+}
+
+pre.sql {
+    background: rgba(127, 127, 127, 0.12);
+    border-radius: 0.25rem;
+    overflow-x: auto;
+    padding: 0.5rem 0.6rem;
+    white-space: pre-wrap;
+}
+
+pre.sql.failed {
+    opacity: 0.6;
+}
+
+table {
+    border-collapse: collapse;
+    display: block;
+    font-size: 0.8rem;
+    overflow-x: auto;
+}
+
+th,
+td {
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    padding: 0.2rem 0.45rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.chunks {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.chunk {
+    margin-bottom: 0.75rem;
+}
+
+.chunk-head {
+    font-size: 0.9rem;
+}
+
+.acl {
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    font-size: 0.7rem;
+    opacity: 0.7;
+    padding: 0 0.3rem;
+}
+
+.scores {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    gap: 0.75rem;
+    opacity: 0.7;
+}
+
+.chunk-text {
+    font-size: 0.85rem;
+    margin: 0.25rem 0 0;
+    opacity: 0.9;
+}
+
+/* The empty-chunks case is a demonstration (§10.5), not an absence, so it is
+   styled to be noticed rather than to disappear. */
+.empty {
+    border-left: 3px solid currentColor;
+    font-size: 0.9rem;
+    padding-left: 0.6rem;
+}
+
+.reason {
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.spend {
+    margin-bottom: 0;
+}

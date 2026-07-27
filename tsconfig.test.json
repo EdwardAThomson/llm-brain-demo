@@ -1,0 +1,27 @@
+{
+  // app/tsconfig.json excludes *.test.ts so the build does not emit tests into
+  // dist/. That exclusion would also drop them from `tsc --noEmit`, leaving the
+  // test suite as the one piece of untypechecked TypeScript in the repo -- the
+  // same gap tsconfig.scripts.json exists to close for scripts/. This file puts
+  // the tests back under the compiler; the root `typecheck` script runs it.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["app/src/**/*.test.ts"]
+}

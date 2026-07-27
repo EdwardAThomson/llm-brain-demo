@@ -1,0 +1,31 @@
+{
+  // Same reason tsconfig.test.json and tsconfig.scripts.json exist: nothing in
+  // this repo should be the one piece of untypechecked TypeScript. The e2e
+  // suite and its config are not part of either workspace's build, so without
+  // this file `npm run typecheck` would walk straight past them.
+  //
+  // "DOM" is in `lib` here and nowhere else in the repo: Playwright's
+  // page.evaluate() runs its callback inside the browser, so those callbacks
+  // legitimately reference browser globals that must not typecheck anywhere
+  // else.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["e2e/**/*.ts", "e2e-live/**/*.ts", "playwright.config.ts", "playwright.live.config.ts"]
+}

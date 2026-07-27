@@ -1,0 +1,16 @@
+# Keep the build context small and, more importantly, keep secrets out of it.
+# .env is gitignored but would still be sent to the daemon without this
+# (core-spec.md §8: the key reaches the app via env at run time, never an image).
+.env
+.env.local
+
+node_modules
+**/node_modules
+**/dist
+
+.git
+.fractal
+.worktrees
+
+*.md
+!README.md

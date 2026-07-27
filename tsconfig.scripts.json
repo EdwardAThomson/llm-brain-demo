@@ -1,0 +1,21 @@
+{
+  // scripts/ is outside both npm workspaces, so `npm run typecheck --workspaces`
+  // never sees it. Untypechecked TypeScript is not TypeScript -- this file is
+  // what puts scripts/ back under the compiler, and the root `typecheck` script
+  // runs it.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["scripts/**/*.ts"]
+}
