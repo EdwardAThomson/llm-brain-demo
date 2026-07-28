@@ -46,8 +46,8 @@ database was merely slow.
 
 `lint`, `typecheck` and `build` say nothing about whether the stack comes up.
 Anything gated on `docker compose up`, a real Postgres, or `docker build` is a
-separate class of verification. `BLOCKED.md` at the repo root is the canonical
-record of which of those are currently owed and why.
+separate class of verification. The unchecked **[HUMAN]** items at the end of
+`core-plan.md` are the canonical record of which of those are currently owed.
 
 A related trap, learned the expensive way twice: **structural verification
 cannot catch a dangling reference.** A compose file was checked with assertions
@@ -120,7 +120,8 @@ by reading either one alone.
 No test framework is a dependency, and adding one needs a reason: the runner
 ships with Node, `tsx` was already present for `scripts/`, and `node:test`'s
 `mock.timers` covers the clock-dependent cases (session TTL) without a library.
-`.fractal/main.core/scripts/test.sh` runs lint, typecheck, build, then this.
+The full gate is `npm run lint`, `npm run typecheck`, `npm run build`, then
+this.
 
 Two arrangements are load-bearing and easy to undo by accident:
 
