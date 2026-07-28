@@ -12,7 +12,8 @@ typing is a couple of minutes.
 That hour is a target, not a measurement. No cold-machine timing has been taken
 — this repository was built on a host whose image cache and volumes were already
 warm, which is exactly what such a test measures the absence of, so no figure is
-claimed here. `BLOCKED.md` records the timing run as outstanding.
+claimed here. The timing run is recorded as an outstanding **[HUMAN]** item at
+the end of `core-plan.md`.
 
 ## What you need
 
