@@ -190,5 +190,5 @@ at <https://github.com/EdwardAThomson/llm-brain-demo>.
 
 ## License
 
-Apache-2.0 — the full text is in `LICENSE`, shipped verbatim as published.
-Copyright and attribution are in `NOTICE`.
+Apache-2.0 — the full text is in `LICENSE`, with the copyright line in its
+appendix filled in. Copyright and attribution are also in `NOTICE`.
