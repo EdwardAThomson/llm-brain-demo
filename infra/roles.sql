@@ -433,8 +433,10 @@ GRANT SELECT ON public.customers, public.orders, public.tickets, public.staff,
 --     ingestion tags the compensation policy 'public', Postgres will serve it
 --     to support and be right to. The tag is asserted in `corpus/` and applied
 --     by `scripts/ingest.ts`; this file trusts it.
---   * Anything at all until it is executed. This file has never been run
---     against a live Postgres from the environment that wrote it -- see
---     BLOCKED.md. `scripts/rls_check.sh` is the item that turns these
---     statements from claims into evidence.
+--   * Anything at all until it is executed. A policy file is a set of claims
+--     until something runs it against a live Postgres. `scripts/rls_check.sh`
+--     is that something -- it must connect as a non-superuser (see section 3)
+--     or it proves nothing, it exits non-zero if any guarantee here is missing,
+--     and it exits 2 rather than passing if it cannot reach a server at all.
+--     Run it against a live stack after every change to this file.
 -- =============================================================================
