@@ -1,5 +1,11 @@
 # Dev Log
 
+## 2026-07-28
+
+Tidied up the licensing boilerplate. The Apache-2.0 file shipped with its appendix placeholder still intact (`Copyright [yyyy] [name of copyright owner]`), so that line was filled in to name the copyright holder and year. The licence terms themselves were left untouched: only the template text at the foot of the file changed. The README's licence section was corrected to match, since it had claimed the file was shipped verbatim, which stops being accurate once the placeholder is completed.
+
+**Decisions & notes:** NOTICE already carried the same copyright and was deliberately left unchanged.
+
 ## 2026-07-27
 
 The whole demo landed on main as a single squashed commit: the working proof that a company "LLM brain" is a router with governed tools, not a single vector database. The build spans the full stack described in the core spec: a Hono server on Node routing questions to a SQL lane (text-to-SQL against read-only, RLS-governed Postgres roles) and a document lane (pgvector + tsvector hybrid search over a synthetic corpus, with chunk-level RLS), a React/Vite trace-panel UI that exhibits the governance mechanics on every answer, local ONNX embeddings so nothing but the Anthropic API leaves the machine, and Docker Compose infrastructure with seed data, roles, and schema. Testing came with it: unit tests across the router and both lanes, Playwright e2e suites (smoke, UI, and live acceptance), and shell-script checks for RLS and each lane. A wiki documents the contracts (router, RLS, doc retrieval, UI trace, adapter seam, demo data).
