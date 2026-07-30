@@ -50,6 +50,7 @@ export function App(): React.JSX.Element {
     const [error, setError] = useState<string | undefined>(undefined);
     const [resetNote, setResetNote] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [coachDismissed, setCoachDismissed] = useState(false);
 
     useEffect(() => {
         getPersona()
@@ -123,6 +124,20 @@ export function App(): React.JSX.Element {
         setPage('ask');
     }
 
+    // The demo coachmark: shown once, when the Support persona hits a role-limited
+    // result, pointing at the switcher. It lives in the demo layer, not the
+    // product chrome, so a real refusal never coaches a user on how to bypass it.
+    const showCoach = active?.id === 'support' && !coachDismissed && turns.some((t) => roleLimited(t.response));
+
+    useEffect(() => {
+        if (!showCoach) return;
+        const onKey = (e: KeyboardEvent): void => {
+            if (e.key === 'Escape') setCoachDismissed(true);
+        };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [showCoach]);
+
     const analyst = active?.id === 'analyst';
 
     const NAV: { id: Page; label: string; soon?: boolean }[] = [
@@ -141,7 +156,7 @@ export function App(): React.JSX.Element {
                 </span>
                 <div className="viewas">
                     <button
-                        className="viewas-btn"
+                        className={`viewas-btn${showCoach ? ' attn' : ''}`}
                         aria-haspopup="menu"
                         aria-expanded={menuOpen}
                         onClick={(e) => {
@@ -186,6 +201,7 @@ export function App(): React.JSX.Element {
                                     )}
                                 </button>
                             ))}
+                            {active && <p className="viewas-explainer">{active.explainer}</p>}
                             <p className="viewas-note">
                                 <b>Why can I switch?</b> In the real product each person signs in once and is only ever
                                 themselves. Here you can change seats to watch the same question return different data per role.
@@ -194,6 +210,24 @@ export function App(): React.JSX.Element {
                     )}
                 </div>
             </div>
+
+            {showCoach && (
+                <div className="coach" role="status">
+                    <div className="ch">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2l1.7 5.6L19 9l-5.3 1.4L12 16l-1.7-5.6L5 9l5.3-1.4z" />
+                        </svg>
+                        Demo guide
+                    </div>
+                    <p>
+                        {active?.name ?? 'This employee'} can’t see this data. In the live product, that’s the end of it. For
+                        the demo, switch the viewing employee above to a role that can.
+                    </p>
+                    <button className="gotit" onClick={() => setCoachDismissed(true)}>
+                        Got it
+                    </button>
+                </div>
+            )}
 
             <div className="shell">
                 {/* sidebar */}
@@ -254,6 +288,9 @@ export function App(): React.JSX.Element {
                     {page === 'ask' && (
                         <section className="page">
                             <div className="canvas ask-canvas">
+                                {resetNote && (
+                                    <p className="note reset">New persona, new session. The previous conversation was cleared.</p>
+                                )}
                                 {turns.length === 0 && !pending ? (
                                     <div className="empty">
                                         <div className="orb" aria-hidden="true" />
@@ -276,7 +313,6 @@ export function App(): React.JSX.Element {
                                     </div>
                                 ) : (
                                     <div className="center">
-                                        {resetNote && <p className="note">New persona, new session — the transcript above was cleared.</p>}
                                         <div className="thread">
                                             {turns.map((turn, i) => (
                                                 <div className="turn" key={i}>

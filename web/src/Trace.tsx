@@ -184,17 +184,19 @@ export function Trace({ turn }: { turn: ChatResponse }): React.JSX.Element {
                 </span>
             </summary>
 
-            <div className="trace-body">
-                {turn.trace.map((step) => (
-                    <Step key={step.step} step={step} />
-                ))}
+            {open && (
+                <div className="trace-body">
+                    {turn.trace.map((step) => (
+                        <Step key={step.step} step={step} />
+                    ))}
 
-                <p className="meta spend">
-                    <span>{turn.spend.map((s) => `${s.role} ${s.usage.input_tokens}/${s.usage.output_tokens} tok`).join(' · ')}</span>
-                    <span>session ${turn.session_usd.toFixed(4)}</span>
-                    <span>{ms(turn.timings.total_ms)} total</span>
-                </p>
-            </div>
+                    <p className="meta spend">
+                        <span>{turn.spend.map((s) => `${s.role} ${s.usage.input_tokens}/${s.usage.output_tokens} tok`).join(' · ')}</span>
+                        <span>session ${turn.session_usd.toFixed(4)}</span>
+                        <span>{ms(turn.timings.total_ms)} total</span>
+                    </p>
+                </div>
+            )}
         </details>
     );
 }
