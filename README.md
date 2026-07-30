@@ -22,6 +22,8 @@ laptop, no cloud accounts.
 
 ## What you see when you run it
 
+![The Beacon demo UI. The Analyst persona asks which region had the most churned customers last quarter; the answer opens a "Why this answer" trace showing the generated SQL, the single row Postgres returned (DACH, 18), and the token spend.](docs/beacon-ask.png)
+
 Four question shapes, which are also the suggested prompts in the UI:
 
 1. **"Which region had the most churned customers last quarter?"** — routes to
