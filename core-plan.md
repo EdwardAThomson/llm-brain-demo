@@ -97,8 +97,9 @@ Order matters: the corpus must be written against the seeded data, not before.
   the top of the stated window would embed only part of its own text. Verified:
   chunker run over the real corpus — ids dense from 1, byte-identical across two
   runs, every chunk under the ceiling, preamble chunks NULL-sectioned — behind a
-  negative control, plus `test.sh` green. The insert has never run: no Postgres
-  here, see `BLOCKED.md`.)*
+  negative control, plus `test.sh` green. The insert has since run against a
+  live stack: `docker compose up` ingests 42 chunks and `scripts/rls_check.sh`
+  passes against the real corpus.)*
 
 **Done when:** `scripts/rls_check.sh` passes, and a hybrid query for
 "refund" returns the right chunks as Analyst while the compensation policy

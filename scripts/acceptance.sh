@@ -324,17 +324,24 @@ t4s="$TURN"
 ask analyst "$q4"
 t4a="$TURN"
 
-cols_s="$(jq -r '[.trace[].result | select(.lane == "sql") | .columns[]] | unique | join(",")' "$t4s")"
-cols_a="$(jq -r '[.trace[].result | select(.lane == "sql") | .columns[]] | unique | join(",")' "$t4a")"
+# The row DATA each persona got back, keys sorted so the comparison is not
+# thrown by object key order. Comparing the data, not just the column headers
+# and the row count: those two are exactly what persona masking leaves
+# identical -- lifetime_value is aliased the same for both personas and merely
+# NULL for support -- so a headers+count check passed or failed with the model's
+# choice of LIMIT rather than with the governance. The rows differ whenever RLS
+# drops a row OR masking blanks a cell, which is the §10.4 claim.
+rows_json_s="$(jq -Sc '[.trace[].result | select(.lane == "sql") | .rows[]]' "$t4s")"
+rows_json_a="$(jq -Sc '[.trace[].result | select(.lane == "sql") | .rows[]]' "$t4a")"
 rows_s="$(jq '[.trace[].result | select(.lane == "sql") | .row_count] | add // 0' "$t4s")"
 rows_a="$(jq '[.trace[].result | select(.lane == "sql") | .row_count] | add // 0' "$t4a")"
 
 check "both personas reached the SQL lane" \
     "$([[ "$(lanes "$t4s")" == *sql* && "$(lanes "$t4a")" == *sql* ]] && echo true || echo false)" \
     "support: $(lanes "$t4s") / analyst: $(lanes "$t4a")"
-check "the two personas see different columns or different rows" \
-    "$([[ "$cols_s" != "$cols_a" || "$rows_s" != "$rows_a" ]] && echo true || echo false)" \
-    "support: [$cols_s] $rows_s rows; analyst: [$cols_a] $rows_a rows"
+check "the two personas get visibly different data (rows dropped or cells masked)" \
+    "$([[ "$rows_json_s" != "$rows_json_a" ]] && echo true || echo false)" \
+    "support: $rows_s rows; analyst: $rows_a rows; identical row payloads"
 
 # The load-bearing half of this criterion. The spec's words are "with Postgres
 # (not the app) doing the filtering", so it is not enough that the results

@@ -143,8 +143,8 @@ test('§10.4 the same customer question as Support and as Analyst returns visibl
 
     await switchPersona(page, SUPPORT);
     const supportTurn = await ask(page, q);
-    const supportRows = await supportTurn.locator('table tbody tr').count();
-    const supportCols = await supportTurn.locator('table thead th').allInnerTexts();
+    await expect(supportTurn.locator('table').first()).toBeVisible();
+    const supportTable = (await supportTurn.locator('table').first().innerText()).trim();
     const supportSql = (await supportTurn.locator('pre.sql').first().innerText()).trim();
 
     // Switching clears the transcript, so this is a fresh session asking the
@@ -152,15 +152,22 @@ test('§10.4 the same customer question as Support and as Analyst returns visibl
     await switchPersona(page, ANALYST);
     await expect(page.getByText('New persona, new session')).toBeVisible();
     const analystTurn = await ask(page, q);
-    const analystRows = await analystTurn.locator('table tbody tr').count();
-    const analystCols = await analystTurn.locator('table thead th').allInnerTexts();
+    await expect(analystTurn.locator('table').first()).toBeVisible();
+    const analystTable = (await analystTurn.locator('table').first().innerText()).trim();
     const analystSql = (await analystTurn.locator('pre.sql').first().innerText()).trim();
 
-    // "visibly different columns/rows" -- the difference has to be on screen.
-    expect(
-        supportRows !== analystRows || supportCols.join(',') !== analystCols.join(','),
-        `support: [${supportCols.join(',')}] ${supportRows} rows; analyst: [${analystCols.join(',')}] ${analystRows} rows`,
-    ).toBe(true);
+    // "visibly different data" -- the difference has to be on screen. An earlier
+    // version compared only the column *headers* and the row *count*, and those
+    // are exactly the pair persona masking leaves identical: lifetime_value is
+    // aliased the same for both personas (present, but NULL for Support), so
+    // when the model's SQL returns the same rows the headers and the count match
+    // while the cells differ. That made this test pass or fail with the model's
+    // choice of LIMIT rather than with the governance. Reading the whole
+    // rendered table instead catches the masked cells -- Support's
+    // lifetime_value column is blank where Analyst's carries figures -- which is
+    // the difference §10.4 is actually about, and it no longer depends on the
+    // model happening to return a different number of rows.
+    expect(supportTable, `both personas rendered an identical table:\n${supportTable}`).not.toBe(analystTable);
 
     // The load-bearing half: "with Postgres (not the app) doing the filtering".
     // If either query had named the persona or an ACL column, the app would be
