@@ -26,22 +26,24 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 // people to ignore it. `acceptance.sh` does check answer content at the API
 // level, where a failure can be read precisely.
 
-const SUPPORT = 'Support Agent';
-const ANALYST = 'Analyst';
+const SUPPORT = 'John Carter';
+const ANALYST = 'Bob Ellis';
 
 /** The transcript entry for the most recent turn. */
 function lastTurn(page: Page): Locator {
-    return page.locator('.transcript > li').last();
+    return page.locator('.thread > .turn').last();
 }
 
 /**
- * Switch persona the way a viewer does -- by clicking the switcher. Also the
- * only way to start a fresh session, which §10.4 and §10.5 depend on: the same
- * question must be asked twice without the first answer in context.
+ * Switch employee the way a viewer does -- through the demo-mode "view as" menu
+ * in the top banner. Switching also starts a fresh session, which §10.4 and
+ * §10.5 depend on: the same question must be asked twice without the first
+ * answer in context.
  */
-async function switchPersona(page: Page, label: string): Promise<void> {
-    await page.getByRole('group', { name: 'Persona switcher' }).getByRole('button', { name: label }).click();
-    await expect(page.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
+async function switchPersona(page: Page, name: string): Promise<void> {
+    await page.locator('.viewas-btn').click();
+    await page.getByRole('menuitemradio', { name: new RegExp(name) }).click();
+    await expect(page.locator('.viewas-btn')).toContainText(name);
 }
 
 /**
@@ -50,19 +52,19 @@ async function switchPersona(page: Page, label: string): Promise<void> {
  * than to whatever else is on the page.
  */
 async function ask(page: Page, question: string): Promise<Locator> {
-    const before = await page.locator('.transcript > li').count();
+    const before = await page.locator('.thread > .turn').count();
 
     await page.getByLabel('Question').fill(question);
-    await page.getByRole('button', { name: 'Ask' }).click();
+    await page.locator('.composer').getByRole('button', { name: 'Ask' }).click();
 
     // A real turn is a router call, one or two lanes, and a synthesis call.
     // Wait on the transcript growing rather than on "Thinking…" disappearing:
     // an error also clears the pending state, and this way an error surfaces as
     // a timeout here instead of as a confusing assertion failure later.
-    await expect(page.locator('.transcript > li')).toHaveCount(before + 1, { timeout: 150_000 });
+    await expect(page.locator('.thread > .turn')).toHaveCount(before + 1, { timeout: 150_000 });
 
     const turn = lastTurn(page);
-    await turn.getByRole('button', { name: /Trace:/ }).click();
+    await turn.getByText('Why this answer').click();
     return turn;
 }
 
@@ -82,8 +84,8 @@ async function lanes(turn: Locator): Promise<string[]> {
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
     // The persona API has to have answered before anything else is meaningful;
-    // the switcher is empty until it does.
-    await expect(page.getByRole('group', { name: 'Persona switcher' }).getByRole('button')).not.toHaveCount(0);
+    // the switcher shows the default employee's name only once it resolves.
+    await expect(page.locator('.viewas-btn')).toContainText(SUPPORT);
 });
 
 test('§10.1 churn by region: SQL lane, with the SQL and the rows on screen', async ({ page }) => {
@@ -148,7 +150,7 @@ test('§10.4 the same customer question as Support and as Analyst returns visibl
     const supportSql = (await supportTurn.locator('pre.sql').first().innerText()).trim();
 
     // Switching clears the transcript, so this is a fresh session asking the
-    // same question -- not a follow-up with the first answer in context.
+    // same question, not a follow-up with the first answer in context.
     await switchPersona(page, ANALYST);
     await expect(page.getByText('New persona, new session')).toBeVisible();
     const analystTurn = await ask(page, q);
@@ -156,17 +158,12 @@ test('§10.4 the same customer question as Support and as Analyst returns visibl
     const analystTable = (await analystTurn.locator('table').first().innerText()).trim();
     const analystSql = (await analystTurn.locator('pre.sql').first().innerText()).trim();
 
-    // "visibly different data" -- the difference has to be on screen. An earlier
-    // version compared only the column *headers* and the row *count*, and those
-    // are exactly the pair persona masking leaves identical: lifetime_value is
-    // aliased the same for both personas (present, but NULL for Support), so
-    // when the model's SQL returns the same rows the headers and the count match
-    // while the cells differ. That made this test pass or fail with the model's
-    // choice of LIMIT rather than with the governance. Reading the whole
-    // rendered table instead catches the masked cells -- Support's
-    // lifetime_value column is blank where Analyst's carries figures -- which is
-    // the difference §10.4 is actually about, and it no longer depends on the
-    // model happening to return a different number of rows.
+    // "visibly different data", read off the whole rendered table. Comparing only
+    // the column headers and the row count is what persona masking leaves
+    // identical: lifetime_value is aliased the same for both personas and merely
+    // NULL for support, so when the model returns the same rows the headers and
+    // count match while the cells differ. Reading the table text catches the
+    // masked cells, and does not depend on the model choosing a different LIMIT.
     expect(supportTable, `both personas rendered an identical table:\n${supportTable}`).not.toBe(analystTable);
 
     // The load-bearing half: "with Postgres (not the app) doing the filtering".

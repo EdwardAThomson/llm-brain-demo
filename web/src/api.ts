@@ -14,6 +14,12 @@
 export interface PersonaProfile {
     id: string;
     label: string;
+    /** The person this role belongs to, for the "view as" account UI. */
+    name: string;
+    /** Job title shown beside the name. */
+    role: string;
+    /** Team or department, for the account menu. */
+    team: string;
     explainer: string;
 }
 

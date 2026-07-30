@@ -49,6 +49,12 @@ export interface PersonaProfile {
     id: Persona;
     /** Switcher and banner label. */
     label: string;
+    /** The person this role belongs to, for the "view as" account UI. */
+    name: string;
+    /** Job title shown beside the name. */
+    role: string;
+    /** Team or department, for the account menu. */
+    team: string;
     /** The "what changed and why" line. */
     explainer: string;
 }
@@ -57,12 +63,18 @@ export const PERSONA_PROFILES: Readonly<Record<Persona, PersonaProfile>> = {
     support: {
         id: 'support',
         label: 'Support Agent',
+        name: 'John Carter',
+        role: 'Support Agent',
+        team: 'Customer Support',
         explainer:
             'You see the customers and orders needed to answer a support question, and only support-facing documents. Compensation and other management-only material is invisible to this persona — not hidden by the interface, but withheld by Postgres row-level security, which is why the same question returns less here than it does for an Analyst.',
     },
     analyst: {
         id: 'analyst',
         label: 'Analyst',
+        name: 'Bob Ellis',
+        role: 'Revenue Analyst',
+        team: 'Revenue Ops',
         explainer:
             'You see the full customer and order history plus management-classified documents. Nothing about the question changed — the database is applying a different row-level security policy to the identical query, which is the point the demo is making.',
     },

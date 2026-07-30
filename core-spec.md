@@ -121,19 +121,45 @@ in `config/models.json`, never in code.
 
 ## 6. Personas and sessions
 
-No accounts. A persona switcher (Support Agent / Analyst) sets a signed
-cookie; the server maps persona → Postgres session variable (which governs
-both lanes). Visible banner states the active persona with a "what changed and
-why" explainer. Session state is in-memory behind `SessionStore` (2-hour TTL,
-last 6 turns replayed) — a restart clearing sessions is acceptable locally.
+No real accounts. Two employees stand in for two database roles: John Carter
+(Support Agent) and Bob Ellis (Revenue Analyst), each mapping to a Postgres role
+via `app.persona`. The server sets a signed cookie and the session variable that
+governs both lanes. Identity is presented as an **account switcher**, framed
+explicitly as a demo-mode "view as" control in a top banner, not a user-facing
+permission picker: in production a person signs in once via SSO and is only ever
+themselves, and the switcher exists so one evaluator can sit in both seats and
+watch the same question return different data. The active persona's "what
+changed and why" explainer is surfaced in the switcher. Switching starts a fresh
+session, which keeps §4's cross-persona leak out of the replayed prompt too.
+Session state is in-memory behind `SessionStore` (2-hour TTL, last 6 turns
+replayed); a restart clearing sessions is acceptable locally.
 
 ## 7. Frontend
 
-React + Vite + TypeScript, built statically and served by the Node process.
-Functional Tailwind, no design system. Components: chat pane, collapsible
-tool-trace panel (lane, SQL/chunks, timings), persona switcher,
-suggested-prompts strip covering the four demo beats: SQL question, doc
-question, cross-lane question, permission-difference question.
+React + Vite + TypeScript, built statically and served by the Node process. A
+deliberate, clean enterprise-assistant UI ("Beacon", in a fictional "Northwind"
+workspace), theme-aware for light and dark, because the demo is a client-facing
+artifact. The shell: a sidebar (Ask, Sources, How it works; Activity and
+Settings stubbed), a calm Ask page whose starter prompts cover the four demo
+beats (SQL, document, cross-lane, permission-difference), and a collapsible
+"Why this answer" trace (lane badges, SQL and chunks with sources and per-lane
+scores, spend). The governance mechanics are still the exhibit; the trace
+carries them, presented as an explainability reveal rather than a debug dump.
+
+Two treatments keep the product surface honest about permissions without
+breaking immersion:
+
+- A role-restricted result (for example a 0-row SQL turn for Support) is shown
+  as a calm, product-authentic "limited by your role" state, not a bare empty
+  result. The wording comes from the synthesis answer; the proof (which lane
+  ran, "0 rows returned to role support_ro") stays in the trace.
+- Guidance on seeing the same question as another role lives in a **demo
+  coachmark** that points at the switcher, never in the product's own refusal
+  message: a real product does not coach a user on how to bypass a security
+  boundary.
+
+Styling is a hand-written CSS design system (no UI framework, no CDN fonts).
+This supersedes the earlier "functional Tailwind, no design system" note.
 
 ## 8. Cost and safety posture
 
@@ -158,7 +184,7 @@ llm-brain-demo/
 ├── core-spec.md / core-plan.md / cf-hosted-spec.md / cf-hosted-plan.md
 ├── app/                 ← Hono app: routes, router, lanes, guards, personas
 │   └── src/{index,router,sql_lane,doc_lane,personas,adapters/}.ts
-├── web/                 ← minimal Vite/React UI
+├── web/                 ← Beacon UI (React/Vite): shell, account switcher, trace
 ├── infra/               ← docker-compose.yml, postgres init: roles.sql,
 │                          schema.sql, seed.sql, chunks RLS
 ├── corpus/              ← the hand-written documents

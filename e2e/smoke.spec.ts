@@ -3,15 +3,10 @@ import { expect, test } from '@playwright/test';
 // The harness proving itself, end to end: a real browser loads the real built
 // UI from the real Node process, and that process answers its own API.
 //
-// This is deliberately thin: it establishes that every link in the chain
-// works, so that a failure in `ui.spec.ts` is a failure of the feature rather
-// than of the harness. The demo's own criteria (core spec §10.1-5) are tested
-// there, and their live-model half waits on an API key.
-//
-// The browser-reaches-the-API assertion used to read the `/api/health` probe
-// that the placeholder shell rendered. The shell is now the real UI, which
-// does not probe health -- it fetches `/api/persona` on mount instead. So the
-// assertion moved to that, which tests the same link in the same chain.
+// Deliberately thin: it establishes that every link in the chain works, so a
+// failure in `ui.spec.ts` is a failure of the feature rather than of the
+// harness. The demo's own criteria (core spec §10.1-5) are tested there and in
+// `e2e-live/`, whose live-model half waits on an API key.
 
 test('the API answers its health route', async ({ request }) => {
     const response = await request.get('/api/health');
@@ -27,13 +22,12 @@ test('the built UI is served by the Node process and reaches the API', async ({ 
     // Served by Node, not by Vite: the webServer command builds web/dist and
     // starts app/dist/index.js, which mounts the static root only if that
     // directory exists. A missing build shows as a 404 here, not a blank page.
-    await expect(page.getByRole('heading', { name: 'Two-lane LLM brain demo' })).toBeVisible();
+    await expect(page.locator('.wordmark')).toContainText('Beacon');
 
-    // The page fetches /api/persona itself on mount and renders one switcher
-    // button per persona the server offers. Asserting the resolved state --
-    // rather than just that the element exists -- is what makes this a
-    // browser-to-API test instead of a static-markup test: these buttons
-    // cannot appear unless the fetch succeeded.
-    const switcher = page.getByRole('group', { name: 'Persona switcher' });
-    await expect(switcher.getByRole('button').first()).toBeVisible();
+    // The page fetches /api/persona itself on mount and renders the active
+    // employee in the switcher. Asserting the resolved name -- not just that the
+    // element exists -- is what makes this a browser-to-API test: the name
+    // cannot appear unless the fetch succeeded. Default persona is Support, i.e.
+    // John Carter.
+    await expect(page.locator('.viewas-btn')).toContainText('John Carter');
 });
